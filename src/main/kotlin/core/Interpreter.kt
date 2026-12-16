@@ -35,7 +35,7 @@ class Interpreter {
             LOAD_CONST -> memory[b] = c
             READ_MEM -> memory[requireNotNull(d)] = memory[address(c, b)]
             WRITE_MEM -> memory[address(c, requireNotNull(d))] = memory[b]
-            BITREVERSE -> error("bitreverse is not supported yet")
+            BITREVERSE -> memory[address(c, requireNotNull(d))] = Integer.reverse(memory[b])
             else -> error("Unknown opcode: $opcode")
         }
     }
