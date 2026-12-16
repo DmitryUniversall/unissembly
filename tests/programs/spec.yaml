@@ -1,0 +1,5 @@
+program:
+  - load_const: {address: 94, value: 795}
+  - read_mem: {offset: 25, pointer: 283, target: 352}
+  - write_mem: {source: 417, pointer: 373, offset: 2}
+  - bitreverse: {source: 362, pointer: 516, offset: 22}
