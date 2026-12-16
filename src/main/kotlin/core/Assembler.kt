@@ -4,9 +4,6 @@ import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
 
-private const val MAX_WORD = 2_097_151
-private const val MAX_OFFSET = 31
-
 class Assembler {
     fun assemble(source: String): List<Instruction> {
         val options = LoaderOptions()
@@ -28,15 +25,15 @@ class Assembler {
         require(args is Map<*, *>) { "Expected operands for $name" }
 
         val instruction = when (name) {
-            "load_const" -> Instruction(0, args.number("address"), args.number("value"))
+            "load_const" -> Instruction(LOAD_CONST, args.number("address"), args.number("value"))
             "read_mem" -> Instruction(
                 READ_MEM, args.number("offset"), args.number("pointer"), args.number("target")
             )
             "write_mem" -> Instruction(
-                7, args.number("source"), args.number("pointer"), args.number("offset")
+                WRITE_MEM, args.number("source"), args.number("pointer"), args.number("offset")
             )
             "bitreverse" -> Instruction(
-                6, args.number("source"), args.number("pointer"), args.number("offset")
+                BITREVERSE, args.number("source"), args.number("pointer"), args.number("offset")
             )
             else -> throw IllegalArgumentException("Unknown command: $name")
         }

@@ -1,0 +1,23 @@
+program:
+  - load_const: {address: 90, value: 100}
+  - load_const: {address: 91, value: 200}
+
+  - load_const: {address: 100, value: 7}
+  - load_const: {address: 101, value: 0}
+  - load_const: {address: 102, value: 95}
+  - load_const: {address: 103, value: 1024}
+  - load_const: {address: 104, value: 17}
+  - load_const: {address: 105, value: 2097151}
+
+  - read_mem: {offset: 0, pointer: 90, target: 92}
+  - write_mem: {source: 92, pointer: 91, offset: 0}
+  - read_mem: {offset: 1, pointer: 90, target: 92}
+  - write_mem: {source: 92, pointer: 91, offset: 1}
+  - read_mem: {offset: 2, pointer: 90, target: 92}
+  - write_mem: {source: 92, pointer: 91, offset: 2}
+  - read_mem: {offset: 3, pointer: 90, target: 92}
+  - write_mem: {source: 92, pointer: 91, offset: 3}
+  - read_mem: {offset: 4, pointer: 90, target: 92}
+  - write_mem: {source: 92, pointer: 91, offset: 4}
+  - read_mem: {offset: 5, pointer: 90, target: 92}
+  - write_mem: {source: 92, pointer: 91, offset: 5}
