@@ -30,7 +30,7 @@ class Assembler {
         val instruction = when (name) {
             "load_const" -> Instruction(0, args.number("address"), args.number("value"))
             "read_mem" -> Instruction(
-                4, args.number("offset"), args.number("pointer"), args.number("target")
+                READ_MEM, args.number("offset"), args.number("pointer"), args.number("target")
             )
             "write_mem" -> Instruction(
                 7, args.number("source"), args.number("pointer"), args.number("offset")
