@@ -4,6 +4,8 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.system.exitProcess
 
+import com.google.gson.stream.JsonWriter
+
 import core.Assembler
 import core.Interpreter
 
@@ -13,6 +15,7 @@ private const val COMMAND_TOKEN_COUNT = 1
 private const val EXIT_FAILURE = 1
 private const val BYTE_SEPARATOR = ", "
 private const val BYTE_FORMAT = "0x%02X"
+private const val JSON_INDENT = "    "
 private const val DUMP_FROM = "from"
 private const val DUMP_TO = "to"
 private const val DUMP_CELLS = "cells"
@@ -50,12 +53,16 @@ private fun checkOutput(input: File, output: File) {
 private fun assemble(options: LaunchOptions) {
     val source = File(options.source)
     val output = File(options.output)
+
     checkOutput(input = source, output = output)
     val program = Assembler().assemble(source = source.readText())
+
     output.outputStream().buffered().use { stream ->
         for (instruction in program) {
             val bytes = instruction.encode()
+
             stream.write(bytes)
+
             if (options.test) {
                 val hex = bytes.joinToString(separator = BYTE_SEPARATOR) {
                     BYTE_FORMAT.format(it)
@@ -64,6 +71,7 @@ private fun assemble(options: LaunchOptions) {
             }
         }
     }
+
     println(message = "Assembled instructions: ${program.size}")
 }
 
@@ -71,23 +79,33 @@ private fun assemble(options: LaunchOptions) {
 private fun interpret(options: RunOptions) {
     val input = File(options.input)
     val dump = File(options.dump)
+
     checkOutput(input = input, output = dump)
+
     val vm = Interpreter()
     val count = vm.run(program = input.readBytes())
-    val range = options.range
-    dump.bufferedWriter().use { out ->
-        out.appendLine(value = "{")
-        out.appendLine(value = "  \"$DUMP_FROM\": ${range.first},")
-        out.appendLine(value = "  \"$DUMP_TO\": ${range.last},")
-        out.appendLine(value = "  \"$DUMP_CELLS\": [")
-        for (address in range) {
-            out.append("    {\"$CELL_ADDRESS\": $address, ")
-            out.append("\"$CELL_VALUE\": ${vm[address]}}")
-            if (address != range.last) out.append(',')
-            out.appendLine()
-        }
-        out.appendLine(value = "  ]")
-        out.appendLine(value = "}")
-    }
+    writeDump(file = dump, vm = vm, range = options.range)
+
     println(message = "Executed instructions: $count")
+}
+
+
+private fun writeDump(file: File, vm: Interpreter, range: IntRange) {
+    JsonWriter(file.bufferedWriter()).use { json ->
+        json.setIndent(JSON_INDENT)
+        json.beginObject()
+        json.name(DUMP_FROM).value(range.first)
+        json.name(DUMP_TO).value(range.last)
+        json.name(DUMP_CELLS).beginArray()
+
+        for (address in range) {
+            json.beginObject()
+            json.name(CELL_ADDRESS).value(address)
+            json.name(CELL_VALUE).value(vm[address].toLong())
+            json.endObject()
+        }
+
+        json.endArray()
+        json.endObject()
+    }
 }

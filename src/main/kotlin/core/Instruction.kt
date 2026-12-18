@@ -18,10 +18,13 @@ const val MIN_WORD = 0
 const val MAX_WORD = MEMORY_SIZE - 1
 const val MAX_OFFSET = (1 shl OFFSET_BITS) - 1
 private const val B_START = OPCODE_BITS
+
 private const val C_START = B_START + WORD_BITS
 private const val D_START = C_START + WORD_BITS
+
 private const val READ_C_START = B_START + OFFSET_BITS
 private const val READ_D_START = READ_C_START + WORD_BITS
+
 private const val UNUSED_FIELD = 0
 
 
@@ -34,6 +37,7 @@ data class Instruction(
     fun encode(): ByteArray {
         val cStart = if (a == READ_MEM) READ_C_START else C_START
         val dStart = if (a == READ_MEM) READ_D_START else D_START
+
         val bits = a.toLong() or
             (b.toLong() shl B_START) or
             (c.toLong() shl cStart) or
