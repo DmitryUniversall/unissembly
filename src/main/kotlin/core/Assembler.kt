@@ -8,6 +8,7 @@ class Assembler {
     fun assemble(source: String): List<Instruction> {
         val options = LoaderOptions()
         options.isAllowDuplicateKeys = false
+
         val yaml = Yaml(SafeConstructor(options))
         val document = yaml.load<Any?>(source)
         require(document is Map<*, *> && document.keys == setOf("program")) {

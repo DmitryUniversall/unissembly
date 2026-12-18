@@ -1,0 +1,15 @@
+program:
+  - load_const: {address: 90, value: 100}
+  - load_const: {address: 100, value: 0}
+  - load_const: {address: 101, value: 8}
+  - load_const: {address: 102, value: 256}
+  - load_const: {address: 103, value: 65536}
+  - load_const: {address: 104, value: 1048576}
+  - load_const: {address: 105, value: 2097151}
+
+  - bitreverse: {source: 100, pointer: 90, offset: 0}
+  - bitreverse: {source: 101, pointer: 90, offset: 1}
+  - bitreverse: {source: 102, pointer: 90, offset: 2}
+  - bitreverse: {source: 103, pointer: 90, offset: 3}
+  - bitreverse: {source: 104, pointer: 90, offset: 4}
+  - bitreverse: {source: 105, pointer: 90, offset: 5}
