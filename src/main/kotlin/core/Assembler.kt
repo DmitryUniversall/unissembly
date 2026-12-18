@@ -5,16 +5,19 @@ import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
 
 private const val PROGRAM_KEY = "program"
+
 private const val LOAD_COMMAND = "load_const"
 private const val READ_COMMAND = "read_mem"
 private const val WRITE_COMMAND = "write_mem"
 private const val REVERSE_COMMAND = "bitreverse"
+
 private const val ADDRESS = "address"
 private const val VALUE = "value"
 private const val OFFSET = "offset"
 private const val POINTER = "pointer"
 private const val TARGET = "target"
 private const val SOURCE = "source"
+
 private const val COMMANDS_PER_ENTRY = 1
 private const val LOAD_OPERANDS = 2
 private const val MEMORY_OPERANDS = 3

@@ -7,18 +7,22 @@ const val LOAD_CONST = 0
 const val READ_MEM = 4
 const val WRITE_MEM = 7
 const val BITREVERSE = 6
+
 const val INSTRUCTION_SIZE = 9
 val INSTRUCTION_ORDER: ByteOrder = ByteOrder.LITTLE_ENDIAN
+
 private const val OPCODE_BITS = 3
 private const val WORD_BITS = 21
 private const val OFFSET_BITS = 5
+
 private const val OPCODE_MASK = (1 shl OPCODE_BITS) - 1
+
 const val MEMORY_SIZE = 1 shl WORD_BITS
 const val MIN_WORD = 0
 const val MAX_WORD = MEMORY_SIZE - 1
 const val MAX_OFFSET = (1 shl OFFSET_BITS) - 1
-private const val B_START = OPCODE_BITS
 
+private const val B_START = OPCODE_BITS
 private const val C_START = B_START + WORD_BITS
 private const val D_START = C_START + WORD_BITS
 

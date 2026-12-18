@@ -5,6 +5,7 @@ import java.nio.ByteBuffer
 private const val CELLS_PER_INSTRUCTION = Long.SIZE_BITS / Int.SIZE_BITS
 private const val HIGH_CELL_OFFSET = 1
 private const val PADDING_BYTE: Byte = 0
+
 private const val EMPTY_CELL = 0
 private const val PROGRAM_START = 0
 
@@ -13,9 +14,8 @@ class Interpreter {
     private val memory = IntArray(size = MEMORY_SIZE)
 
     fun run(program: ByteArray): Int {
-        require(value = program.size % INSTRUCTION_SIZE == 0) {
-            "Incomplete instruction"
-        }
+        require(value = program.size % INSTRUCTION_SIZE == 0) { "Incomplete instruction" }
+
         val count = program.size / INSTRUCTION_SIZE
         val end = count * CELLS_PER_INSTRUCTION
 
@@ -27,14 +27,14 @@ class Interpreter {
         for (pc in positions) {
             memory[pc] = input.int
             memory[pc + HIGH_CELL_OFFSET] = input.int
-            require(value = input.get() == PADDING_BYTE) {
-                "Invalid instruction padding"
-            }
+
+            require(value = input.get() == PADDING_BYTE) { "Invalid instruction padding" }
         }
 
         for (pc in positions) {
             val low = memory[pc].toUInt().toLong()
             val high = memory[pc + HIGH_CELL_OFFSET].toLong() shl Int.SIZE_BITS
+
             execute(instruction = Instruction.decode(bits = low or high))
         }
 
