@@ -1,31 +1,43 @@
 package core
 
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
-private const val CELLS_PER_INSTRUCTION = 2
+private const val CELLS_PER_INSTRUCTION = Long.SIZE_BITS / Int.SIZE_BITS
+private const val HIGH_CELL_OFFSET = 1
+private const val PADDING_BYTE: Byte = 0
+private const val EMPTY_CELL = 0
+private const val PROGRAM_START = 0
+
 
 class Interpreter {
-    private val memory = IntArray(MAX_WORD + 1)
+    private val memory = IntArray(size = MEMORY_SIZE)
 
     fun run(program: ByteArray): Int {
-        require(program.size % INSTRUCTION_SIZE == 0) { "Incomplete instruction" }
+        require(value = program.size % INSTRUCTION_SIZE == 0) {
+            "Incomplete instruction"
+        }
         val count = program.size / INSTRUCTION_SIZE
-        require(count * CELLS_PER_INSTRUCTION <= memory.size) { "Program too large" }
-        memory.fill(0)
-        val input = ByteBuffer.wrap(program).order(ByteOrder.LITTLE_ENDIAN)
         val end = count * CELLS_PER_INSTRUCTION
-        for (pc in 0 until end step CELLS_PER_INSTRUCTION) {
+
+        require(value = end <= memory.size) { "Program too large" }
+        memory.fill(element = EMPTY_CELL)
+
+        val input = ByteBuffer.wrap(program).order(INSTRUCTION_ORDER)
+        val positions = PROGRAM_START until end step CELLS_PER_INSTRUCTION
+        for (pc in positions) {
             memory[pc] = input.int
-            memory[pc + 1] = input.int
-            require(input.get().toInt() == 0) { "Invalid instruction padding" }
+            memory[pc + HIGH_CELL_OFFSET] = input.int
+            require(value = input.get() == PADDING_BYTE) {
+                "Invalid instruction padding"
+            }
         }
 
-        for (pc in 0 until end step CELLS_PER_INSTRUCTION) {
+        for (pc in positions) {
             val low = memory[pc].toUInt().toLong()
-            val high = memory[pc + 1].toLong() shl Int.SIZE_BITS
-            execute(Instruction.decode(low or high))
+            val high = memory[pc + HIGH_CELL_OFFSET].toLong() shl Int.SIZE_BITS
+            execute(instruction = Instruction.decode(bits = low or high))
         }
+
         return count
     }
 
@@ -33,16 +45,30 @@ class Interpreter {
         val (opcode, b, c, d) = instruction
         when (opcode) {
             LOAD_CONST -> memory[b] = c
-            READ_MEM -> memory[requireNotNull(d)] = memory[address(c, b)]
-            WRITE_MEM -> memory[address(c, requireNotNull(d))] = memory[b]
-            BITREVERSE -> memory[address(c, requireNotNull(d))] = Integer.reverse(memory[b])
-            else -> error("Unknown opcode: $opcode")
+            READ_MEM -> {
+                val source = calcAddress(pointer = c, offset = b)
+                memory[requireNotNull(value = d)] = memory[source]
+            }
+            WRITE_MEM, BITREVERSE -> {
+                val target = calcAddress(
+                    pointer = c,
+                    offset = requireNotNull(value = d),
+                )
+                memory[target] = if (opcode == BITREVERSE) {
+                    Integer.reverse(memory[b])
+                } else {
+                    memory[b]
+                }
+            }
+            else -> error(message = "Unknown opcode: $opcode")
         }
     }
 
-    private fun address(pointer: Int, offset: Int): Int {
+    private fun calcAddress(pointer: Int, offset: Int): Int {
         val address = memory[pointer].toUInt().toLong() + offset
-        require(address in 0L..MAX_WORD.toLong()) { "Address out of bounds: $address" }
+        require(value = address in memory.indices) {
+            "Address out of bounds: $address"
+        }
         return address.toInt()
     }
 
