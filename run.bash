@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-if [[ -f gradlew ]]; then
-    bash gradlew -q installDist
-else
-    gradle -q installDist
-fi
-exec build/install/unissembly/bin/unissembly "$@"
+mkdir -p result
+gradle=gradle
+[[ -f gradlew ]] && gradle="bash gradlew"
+
+$gradle -q installDist
+build/install/unissembly/bin/unissembly "$@"

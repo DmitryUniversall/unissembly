@@ -84,10 +84,10 @@ class Assembler {
     private fun Map<*, *>.number(name: String): Int {
         val operand = this[name]
         val max = if (name == OFFSET) MAX_OFFSET else MAX_WORD
+
         val range = MIN_WORD..max
-        require(value = operand is Int && operand in range) {
-            "Expected $name in $range"
-        }
+        require(value = operand is Int && operand in range) { "Expected $name in $range" }
+
         return operand
     }
 }

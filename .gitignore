@@ -51,4 +51,4 @@ bin/
 
 
 # Other
-results/*.json
+result/*.json
